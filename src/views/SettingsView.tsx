@@ -224,8 +224,9 @@ export function SettingsView({
         </div>
 
         <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          הנתונים נשמרים תמיד גם מקומית על האייפון, וכשתחברי פרויקט Supabase חינמי הם יסתנכרנו
-          אוטומטית לענן.
+          {cloudConfig
+            ? 'הענן כבר מוכן ומחובר! התחברי או הירשמי עם מייל וסיסמה כדי שהארוחות והאימונים יגובו ויסתנכרנו אוטומטית.'
+            : 'הנתונים נשמרים תמיד גם מקומית על האייפון, וכשתחברי פרויקט Supabase חינמי הם יסתנכרנו אוטומטית לענן.'}
         </p>
 
         {syncState.userEmail ? (
@@ -262,40 +263,8 @@ export function SettingsView({
           </div>
         ) : (
           <>
-            <form onSubmit={handleSaveCloud} className="space-y-2.5">
-              <input
-                type="url"
-                dir="ltr"
-                className="ios-input text-left text-[13px]"
-                placeholder="https://xxxxx.supabase.co"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
-              <input
-                type="password"
-                dir="ltr"
-                className="ios-input text-left text-[13px]"
-                placeholder="Supabase anon public key"
-                value={anonKey}
-                onChange={(e) => setAnonKey(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="w-full rounded-xl py-2.5 text-[13px] font-semibold"
-                style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
-              >
-                שמירת חיבור ענן
-              </button>
-            </form>
-
             {cloudConfig && (
-              <div
-                className="space-y-2.5 border-t pt-3"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <p className="text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                  התחברות לחשבון הענן:
-                </p>
+              <div className="space-y-2.5">
                 <input
                   type="email"
                   dir="ltr"
@@ -334,6 +303,40 @@ export function SettingsView({
                 </div>
               </div>
             )}
+
+            <details className="pt-1">
+              <summary
+                className="cursor-pointer text-[12px] font-medium"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                הגדרות שרת מתקדמות
+              </summary>
+              <form onSubmit={handleSaveCloud} className="mt-2.5 space-y-2.5">
+                <input
+                  type="url"
+                  dir="ltr"
+                  className="ios-input text-left text-[13px]"
+                  placeholder="https://xxxxx.supabase.co"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                />
+                <input
+                  type="password"
+                  dir="ltr"
+                  className="ios-input text-left text-[13px]"
+                  placeholder="Supabase anon / publishable key"
+                  value={anonKey}
+                  onChange={(e) => setAnonKey(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-xl py-2.5 text-[13px] font-semibold"
+                  style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
+                >
+                  שמירת חיבור ענן
+                </button>
+              </form>
+            </details>
           </>
         )}
 

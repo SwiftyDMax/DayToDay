@@ -9,6 +9,10 @@ import type {
 } from '../types';
 
 const CLOUD_CONFIG_KEY = 'daytoday_cloud_config';
+const DEFAULT_CLOUD_CONFIG: CloudConfig = {
+  url: 'https://vtplngdzlfhukgbmweee.supabase.co',
+  anonKey: 'sb_publishable_9h3zyyxmzK8893Eyhxcqkw_-atyVHWP',
+};
 
 export function getEnvCloudConfig(): CloudConfig | null {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -16,7 +20,7 @@ export function getEnvCloudConfig(): CloudConfig | null {
   if (url && anonKey) {
     return { url: url.trim(), anonKey: anonKey.trim() };
   }
-  return null;
+  return DEFAULT_CLOUD_CONFIG;
 }
 
 export function loadStoredCloudConfig(): CloudConfig | null {

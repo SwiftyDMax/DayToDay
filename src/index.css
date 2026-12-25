@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f2f2f7;
+  --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #e9e9ef;
+  --bg-glass: rgba(249, 249, 251, 0.82);
+  --bg-input: #f2f2f7;
+  --text-primary: #1c1c1e;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #98989f;
+  --border-subtle: rgba(60, 60, 67, 0.1);
+  --border-strong: rgba(60, 60, 67, 0.16);
+  --accent: #1c1c1e;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(28, 28, 30, 0.08);
+  --meal-dot: #3a86ff;
+  --meal-soft: rgba(58, 134, 255, 0.12);
+  --workout-dot: #34c759;
+  --workout-soft: rgba(52, 199, 89, 0.14);
+  --run-dot: #ff9500;
+  --run-soft: rgba(255, 149, 0, 0.14);
+  --danger: #ff3b30;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.03);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #000000;
+  --bg-card: #1c1c1e;
+  --bg-elevated: #242426;
+  --bg-subtle: #2c2c2e;
+  --bg-glass: rgba(22, 22, 24, 0.84);
+  --bg-input: #2c2c2e;
+  --text-primary: #f5f5f7;
+  --text-secondary: #98989f;
+  --text-tertiary: #6e6e73;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #f5f5f7;
+  --accent-contrast: #1c1c1e;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --meal-dot: #5e9eff;
+  --meal-soft: rgba(94, 158, 255, 0.18);
+  --workout-dot: #30d158;
+  --workout-soft: rgba(48, 209, 88, 0.18);
+  --run-dot: #ff9f0a;
+  --run-soft: rgba(255, 159, 10, 0.18);
+  --danger: #ff453a;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-sheet: 0 -12px 48px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior-y: none;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.app-shell {
+  max-width: 500px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.ios-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  border-radius: 20px;
+}
+
+.ios-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.ios-input {
+  width: 100%;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: border-color 160ms ease, background-color 160ms ease;
+  outline: none;
+}
+
+.ios-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.ios-input:focus {
+  border-color: var(--border-strong);
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border-top: 1px solid var(--border-subtle);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-bar-inner {
+  max-width: 500px;
+  margin: 0 auto;
+  height: 66px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sheet-backdrop {
+  animation: fadeInBackdrop 180ms ease-out forwards;
+}
+
+.sheet-panel {
+  animation: sheetSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow: var(--shadow-sheet);
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+button {
+  transition: transform 120ms ease, background-color 160ms ease, opacity 160ms ease;
+}

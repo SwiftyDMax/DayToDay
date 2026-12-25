@@ -62,6 +62,8 @@ export function getSupabaseClient(config?: CloudConfig | null): SupabaseClient |
       auth: {
         persistSession: true,
         autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: 'daytoday-auth-session',
       },
     });
     cachedKey = key;

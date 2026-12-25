@@ -156,6 +156,12 @@ export default function App() {
         return;
       }
 
+      const cloudTheme = user.user_metadata?.theme as ThemeMode | undefined;
+      if (cloudTheme === 'light' || cloudTheme === 'dark' || cloudTheme === 'system') {
+        setTheme(cloudTheme);
+        saveTheme(cloudTheme);
+      }
+
       setSyncState({ status: 'syncing', userEmail: user.email });
       const cloud = await fetchAllCloudData(client);
       setMeals(cloud.meals);
@@ -179,7 +185,33 @@ export default function App() {
 
   useEffect(() => {
     void syncFromCloud(cloudConfig);
+    const client = getSupabaseClient(cloudConfig);
+    if (!client) return;
+
+    const { data: subscription } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        setSyncState({ status: 'local' });
+      } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+        setSyncState((prev) => ({ ...prev, userEmail: session.user.email }));
+      }
+    });
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
   }, [cloudConfig, syncFromCloud]);
+
+  const handleChangeTheme = useCallback(
+    (nextTheme: ThemeMode) => {
+      setTheme(nextTheme);
+      saveTheme(nextTheme);
+      const client = getSupabaseClient(cloudConfig);
+      if (client && syncState.userEmail) {
+        void client.auth.updateUser({ data: { theme: nextTheme } });
+      }
+    },
+    [cloudConfig, syncState.userEmail]
+  );
 
   const handleSaveCloudConfig = (config: CloudConfig | null) => {
     saveCloudConfig(config);
@@ -483,7 +515,7 @@ export default function App() {
   const toggleThemeQuick = () => {
     const isCurrentlyDark =
       document.documentElement.getAttribute('data-theme') === 'dark';
-    setTheme(isCurrentlyDark ? 'light' : 'dark');
+    handleChangeTheme(isCurrentlyDark ? 'light' : 'dark');
   };
 
   if (!authReady) {
@@ -559,7 +591,7 @@ export default function App() {
       {activeTab === 'settings' && (
         <SettingsView
           theme={theme}
-          onChangeTheme={setTheme}
+          onChangeTheme={handleChangeTheme}
           cloudConfig={cloudConfig}
           syncState={syncState}
           onSaveCloudConfig={handleSaveCloudConfig}

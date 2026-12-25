@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AuthGate } from './components/AuthGate';
 import { MealSheet } from './components/MealSheet';
 import { TabBar } from './components/TabBar';
 import { Toast, type ToastData } from './components/Toast';
@@ -52,6 +53,7 @@ export default function App() {
 
   const [cloudConfig, setCloudConfig] = useState<CloudConfig | null>(() => loadStoredCloudConfig());
   const [syncState, setSyncState] = useState<SyncState>({ status: 'local' });
+  const [authReady, setAuthReady] = useState(false);
 
   const [mealSheetOpen, setMealSheetOpen] = useState(false);
   const [editingMeal, setEditingMeal] = useState<MealEntry | null>(null);
@@ -141,18 +143,20 @@ export default function App() {
     const client = getSupabaseClient(config);
     if (!client) {
       setSyncState({ status: 'local' });
+      setAuthReady(true);
       return;
     }
 
-    const { data: sessionData } = await client.auth.getSession();
-    const user = sessionData.session?.user;
-    if (!user) {
-      setSyncState({ status: 'local' });
-      return;
-    }
-
-    setSyncState({ status: 'syncing', userEmail: user.email });
     try {
+      const { data: sessionData } = await client.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        setSyncState({ status: 'local' });
+        setAuthReady(true);
+        return;
+      }
+
+      setSyncState({ status: 'syncing', userEmail: user.email });
       const cloud = await fetchAllCloudData(client);
       setMeals(cloud.meals);
       setWorkouts(cloud.workouts);
@@ -166,16 +170,15 @@ export default function App() {
     } catch (err) {
       setSyncState({
         status: 'error',
-        userEmail: user.email,
         message: err instanceof Error ? err.message : 'שגיאת סנכרון',
       });
+    } finally {
+      setAuthReady(true);
     }
   }, []);
 
   useEffect(() => {
-    if (cloudConfig) {
-      void syncFromCloud(cloudConfig);
-    }
+    void syncFromCloud(cloudConfig);
   }, [cloudConfig, syncFromCloud]);
 
   const handleSaveCloudConfig = (config: CloudConfig | null) => {
@@ -213,6 +216,15 @@ export default function App() {
     if (client) {
       await client.auth.signOut();
     }
+    setMeals([]);
+    setWorkouts([]);
+    setFavorites([]);
+    setCheckIns({});
+    saveMeals([]);
+    saveWorkouts([]);
+    saveFavorites([]);
+    saveCheckIns({});
+    setActiveTab('today');
     setSyncState({ status: 'local' });
   };
 
@@ -467,6 +479,36 @@ export default function App() {
     setEditingWorkout(workout);
     setWorkoutSheetOpen(true);
   };
+
+  const toggleThemeQuick = () => {
+    const isCurrentlyDark =
+      document.documentElement.getAttribute('data-theme') === 'dark';
+    setTheme(isCurrentlyDark ? 'light' : 'dark');
+  };
+
+  if (!authReady) {
+    return (
+      <div className="app-shell flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-[24px] font-bold tracking-tight">DayToDay</p>
+          <p className="mt-1 text-[13px]" style={{ color: 'var(--text-tertiary)' }}>
+            טוען...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (cloudConfig && !syncState.userEmail) {
+    return (
+      <AuthGate
+        theme={theme}
+        onToggleTheme={toggleThemeQuick}
+        onSignIn={handleSignIn}
+        onSignUp={handleSignUp}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
